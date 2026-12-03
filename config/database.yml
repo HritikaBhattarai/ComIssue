@@ -1,0 +1,44 @@
+# PostgreSQL database configuration
+
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  database: com_issue_development
+  username: postgres
+  password: akitirh@1
+  host: localhost
+  port: 5432
+
+test:
+  <<: *default
+  database: com_issue_test
+  username: postgres
+  password: akitirh@1
+  host: localhost
+  port: 5432
+
+production:
+  primary: &primary_production
+    <<: *default
+    database: com_issue_production
+    username: com_issue
+    password: akitirh@1
+
+  cache:
+    <<: *primary_production
+    database: com_issue_production_cache
+    migrations_paths: db/cache_migrate
+
+  queue:
+    <<: *primary_production
+    database: com_issue_production_queue
+    migrations_paths: db/queue_migrate
+
+  cable:
+    <<: *primary_production
+    database: com_issue_production_cable
+    migrations_paths: db/cable_migrate

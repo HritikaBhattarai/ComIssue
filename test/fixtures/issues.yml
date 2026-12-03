@@ -1,0 +1,27 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  title: MyString
+  description: MyText
+  category: MyString
+  location: MyString
+  latitude: 9.99
+  longitude: 9.99
+  status: MyString
+  priority: MyString
+  user: one
+  department: one
+  assigned_staff: one
+
+two:
+  title: MyString
+  description: MyText
+  category: MyString
+  location: MyString
+  latitude: 9.99
+  longitude: 9.99
+  status: MyString
+  priority: MyString
+  user: two
+  department: two
+  assigned_staff: two
