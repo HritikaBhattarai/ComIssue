@@ -13,6 +13,10 @@ class Issue < ApplicationRecord
              class_name: "User",
              optional: true
 
+  # Allows each issue to have only one feedback record.
+  # Deletes the associated feedback if the issue is deleted.
+  has_one :feedback, dependent: :destroy          
+
   # Automatically generates a UUID before creating a new issue.
   before_validation :generate_uuid, on: :create
 

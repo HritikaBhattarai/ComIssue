@@ -21,6 +21,9 @@ has_many :assigned_issues,
          class_name: "Issue",
          foreign_key: "assigned_staff_id"
 
+# Stores feedback submitted by this citizen
+has_many :feedbacks, dependent: :destroy
+
 
   # Ensures every user has a name.
   validates :name, presence: true
