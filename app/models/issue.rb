@@ -17,6 +17,8 @@ class Issue < ApplicationRecord
   # Deletes the associated feedback if the issue is deleted.
   has_one :feedback, dependent: :destroy          
 
+  # Allows each issue to have one uploaded photo.
+  has_one_attached :photo
   # Automatically generates a UUID before creating a new issue.
   before_validation :generate_uuid, on: :create
 
