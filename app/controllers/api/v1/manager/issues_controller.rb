@@ -8,16 +8,12 @@ class Api::V1::Manager::IssuesController < Api::BaseController
   # Finds the requested issue within the Manager's Department.
   before_action :set_issue, only: [:show, :update]
 
-
   # GET /api/v1/manager/issues
-  # Retrieves all issues assigned to the logged-in Manager's Department.
+  # Retrieves all issues assigned to the Manager's Department.
   def index
-
-    # Fetches only issues belonging to the Manager's Department.
     issues = Issue.where(department_id: @current_user.department_id)
                   .order(created_at: :desc)
 
-    # Returns the department's issues and their details.
     render json: {
       message: "Department issues retrieved successfully!",
       total_issues: issues.count,
@@ -37,12 +33,9 @@ class Api::V1::Manager::IssuesController < Api::BaseController
     }, status: :ok
   end
 
-
   # GET /api/v1/manager/issues/:id
   # Displays a specific issue belonging to the Manager's Department.
   def show
-
-    # Returns the selected issue's details.
     render json: {
       message: "Issue details retrieved successfully!",
       issue: {
@@ -60,15 +53,14 @@ class Api::V1::Manager::IssuesController < Api::BaseController
     }, status: :ok
   end
 
-
   # PATCH /api/v1/manager/issues/:id
-  # Assigns an issue to a Staff member in the same Department.
+  # Assigns staff or updates the issue status.
   def update
 
     # Gets the Staff member ID submitted in the request.
     staff_id = issue_params[:assigned_staff_id]
 
-    # Checks whether the selected user is Staff in the Manager's Department.
+    # Checks whether the selected user belongs to the Manager's Department.
     if staff_id.present?
       staff = User.find_by(
         id: staff_id,
@@ -84,12 +76,11 @@ class Api::V1::Manager::IssuesController < Api::BaseController
       end
     end
 
-    # Updates the issue with the selected Staff member.
+    # Saves the submitted assignment or status change.
     if @issue.update(issue_params)
 
-      # Returns the updated issue details.
       render json: {
-        message: "Staff assigned successfully!",
+        message: "Issue updated successfully!",
         issue: {
           uuid: @issue.uuid,
           title: @issue.title,
@@ -100,22 +91,16 @@ class Api::V1::Manager::IssuesController < Api::BaseController
       }, status: :ok
 
     else
-
-      # Returns validation errors if the update fails.
       render json: {
         errors: @issue.errors.full_messages
       }, status: :unprocessable_entity
-
     end
   end
 
-
   private
-
 
   # Finds an issue using its UUID within the Manager's Department.
   def set_issue
-
     @issue = Issue.find_by(
       uuid: params[:id],
       department_id: @current_user.department_id
@@ -129,10 +114,9 @@ class Api::V1::Manager::IssuesController < Api::BaseController
     end
   end
 
-
-  # Permits only the Staff assignment field.
+  # Permits both staff assignment and status updates.
   def issue_params
-    params.permit(:assigned_staff_id)
+    params.permit(:assigned_staff_id, :status)
   end
 
 end

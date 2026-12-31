@@ -28,6 +28,7 @@ Rails.application.routes.draw do
       # Department Manager issue routes.
         namespace :manager do
         resources :issues, only: [:index, :show, :update]
+        resources :staff, only: [:index, :create]
         end
 
       # Department Staff issue routes.
