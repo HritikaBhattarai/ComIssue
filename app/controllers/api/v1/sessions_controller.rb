@@ -13,7 +13,7 @@ class Api::V1::SessionsController < Api::BaseController
     user = User.find_by(email: params[:email])
 
     # Checks whether the user exists and the submitted password is correct.
-    if user && user.authenticate(params[:password])
+    if user && user.active? && user.authenticate(params[:password])
 
       # Generates a random authentication token for the user.
       token = SecureRandom.hex(32)

@@ -29,8 +29,9 @@ class Api::BaseController < ActionController::API
     # Reject the request if the token is missing an expiry time
     # or has already expired.
     if @current_user.nil? ||
-       @current_user.token_expires_at.nil? ||
-       @current_user.token_expires_at <= Time.current
+   !@current_user.active? ||
+   @current_user.token_expires_at.nil? ||
+   @current_user.token_expires_at <= Time.current
 
       # Return 401 Unauthorized if the token is invalid or expired.
       render json: {

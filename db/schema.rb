@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_113724) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_071049) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -100,6 +100,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_113724) do
     t.string "reset_password_token_digest"
     t.datetime "reset_password_sent_at"
     t.bigint "department_id"
+    t.boolean "active", default: true, null: false
     t.index ["department_id"], name: "index_users_on_department_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.check_constraint "role::text = ANY (ARRAY['citizen'::character varying, 'admin'::character varying, 'department_manager'::character varying, 'department_staff'::character varying]::text[])", name: "users_role_check"

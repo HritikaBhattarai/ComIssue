@@ -8,7 +8,6 @@ class Api::V1::Manager::StaffController < Api::BaseController
   # Retrieves staff members belonging to the Manager's Department.
   def index
 
-    # Finds staff members in the logged-in Manager's Department.
     staff_members = User.where(
       department_id: @current_user.department_id,
       role: "department_staff"
@@ -23,6 +22,7 @@ class Api::V1::Manager::StaffController < Api::BaseController
           id: staff.id,
           name: staff.name,
           email: staff.email,
+          active: staff.active,
           assigned_issues: staff.assigned_issues.count,
           completed_issues: staff.assigned_issues.where(
             status: "resolved"
@@ -36,7 +36,6 @@ class Api::V1::Manager::StaffController < Api::BaseController
   # Creates a new Staff member in the Manager's Department.
   def create
 
-    # Creates a Staff account using the submitted details.
     staff = User.new(
       name: params[:name],
       email: params[:email],
@@ -45,7 +44,6 @@ class Api::V1::Manager::StaffController < Api::BaseController
       department_id: @current_user.department_id
     )
 
-    # Validates and saves the new Staff account.
     if staff.save
 
       render json: {
@@ -55,18 +53,63 @@ class Api::V1::Manager::StaffController < Api::BaseController
           name: staff.name,
           email: staff.email,
           role: staff.role,
-          department_id: staff.department_id
+          department_id: staff.department_id,
+          active: staff.active
         }
       }, status: :created
 
     else
 
-      # Returns validation errors if the account cannot be created.
       render json: {
         errors: staff.errors.full_messages
       }, status: :unprocessable_entity
 
     end
+  end
+
+  # PATCH /api/v1/manager/staff/:id
+  # Updates staff details or changes their active status.
+  def update
+
+    # Finds staff only within the Manager's Department.
+    staff = User.find_by(
+      id: params[:id],
+      department_id: @current_user.department_id,
+      role: "department_staff"
+    )
+
+    # Returns an error if the staff member does not exist.
+    return render json: {
+      message: "Staff member not found."
+    }, status: :not_found if staff.nil?
+
+    # Updates the staff member's name, email, or active status.
+    if staff.update(staff_params)
+
+      render json: {
+        message: "Staff member updated successfully!",
+        staff: {
+          id: staff.id,
+          name: staff.name,
+          email: staff.email,
+          active: staff.active
+        }
+      }, status: :ok
+
+    else
+
+      render json: {
+        errors: staff.errors.full_messages
+      }, status: :unprocessable_entity
+
+    end
+  end
+
+  private
+
+  # Allows only the permitted staff fields to be updated.
+  def staff_params
+    params.permit(:name, :email, :active)
   end
 
 end
