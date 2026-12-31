@@ -56,29 +56,27 @@ class Api::V1::Manager::IssuesController < Api::BaseController
   # PATCH /api/v1/manager/issues/:id
   # Assigns staff or updates the issue status.
   def update
-
-    # Gets the Staff member ID submitted in the request.
     staff_id = issue_params[:assigned_staff_id]
 
-    # Checks whether the selected user belongs to the Manager's Department.
+    # Checks whether the selected staff member is valid and active.
     if staff_id.present?
       staff = User.find_by(
         id: staff_id,
         role: "department_staff",
-        department_id: @current_user.department_id
+        department_id: @current_user.department_id,
+        active: true
       )
 
-      # Rejects assignments to invalid Staff members.
+      # Rejects inactive or invalid staff members.
       unless staff
         return render json: {
-          message: "Invalid Staff member. Select Staff from your Department."
+          message: "Invalid or inactive Staff member. Select an active Staff member from your Department."
         }, status: :unprocessable_entity
       end
     end
 
     # Saves the submitted assignment or status change.
     if @issue.update(issue_params)
-
       render json: {
         message: "Issue updated successfully!",
         issue: {
@@ -89,7 +87,6 @@ class Api::V1::Manager::IssuesController < Api::BaseController
           status: @issue.status
         }
       }, status: :ok
-
     else
       render json: {
         errors: @issue.errors.full_messages
